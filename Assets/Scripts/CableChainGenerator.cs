@@ -12,6 +12,17 @@ public class CableChainGenerator : MonoBehaviour
 
     private Rigidbody[] links;
     private LineRenderer cableLine;
+    private Rigidbody startAnchor;
+    private Rigidbody endAnchor;
+
+    private void FixedUpdate()
+    {
+        if (startAnchor == null || endAnchor == null)
+            return;
+
+        startAnchor.MovePosition(startPoint.position);
+        endAnchor.MovePosition(endPoint.position);
+    }
 
     private void Start()
     {
@@ -32,10 +43,11 @@ public class CableChainGenerator : MonoBehaviour
         Transform cableRoot = new GameObject("Generated Cable").transform;
         cableRoot.SetParent(transform, false);
 
-        Rigidbody startAnchor = CreateAnchor(
+        startAnchor = CreateAnchor(
             cableRoot, "Start Anchor", startPoint.position
         );
-        Rigidbody endAnchor = CreateAnchor(
+
+        endAnchor = CreateAnchor(
             cableRoot, "End Anchor", endPoint.position
         );
 
@@ -136,14 +148,19 @@ public class CableChainGenerator : MonoBehaviour
         ConfigurableJoint joint =
             body.gameObject.AddComponent<ConfigurableJoint>();
 
+        joint.connectedBody = connectedBody;
         joint.angularXMotion = ConfigurableJointMotion.Limited;
         joint.angularYMotion = ConfigurableJointMotion.Limited;
         joint.angularZMotion = ConfigurableJointMotion.Limited;
 
-        joint.lowAngularXLimit = new SoftJointLimit { limit = -25f };
-        joint.highAngularXLimit = new SoftJointLimit { limit = 25f };
-        joint.angularYLimit = new SoftJointLimit { limit = 25f };
-        joint.angularZLimit = new SoftJointLimit { limit = 25f };
+        joint.lowAngularXLimit = new SoftJointLimit { limit = -45f };
+        joint.highAngularXLimit = new SoftJointLimit { limit = 45f };
+        joint.angularYLimit = new SoftJointLimit { limit = 45f };
+        joint.angularZLimit = new SoftJointLimit { limit = 45f };
+
+        joint.angularXMotion = ConfigurableJointMotion.Free;
+        joint.angularYMotion = ConfigurableJointMotion.Free;
+        joint.angularZMotion = ConfigurableJointMotion.Free;
 
         joint.projectionMode = JointProjectionMode.PositionAndRotation;
         joint.projectionDistance = 0.02f;
